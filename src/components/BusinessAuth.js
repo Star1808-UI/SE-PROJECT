@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import logo from "../assets/Dhandho_white.png";
 import Toast from "../components/Toast";
 import "./AuthStyles.css";
+import { HiSpeakerphone } from "react-icons/hi";
 
 const BusinessAuth = () => {
   const [step, setStep] = useState(1);
@@ -227,10 +228,10 @@ const BusinessAuth = () => {
               style={{ "--i": 1, "--j": 21, marginLeft: -40, marginTop: -20 }}
               className="animation"
             >
+              <h2>Welcome Back To</h2>
               <img src={logo} height={"90px"} alt="Logo" />
             </div>
-            <p className="animation" style={{ "--i": 1, "--j": 21 }}>
-            </p>
+            <p className="animation" style={{ "--i": 1, "--j": 21 }}></p>
           </div>
 
           <div className="form-box register">
@@ -434,7 +435,9 @@ const BusinessAuth = () => {
                       onChange={(e) => setBusinessSlogan(e.target.value)}
                     />
                     <label>Business Slogan</label>
-                    <i className="bx bxs-lock-alt"></i>
+                    <i>
+                      <HiSpeakerphone />
+                    </i>
                   </div>
 
                   <div
@@ -583,10 +586,10 @@ const BusinessAuth = () => {
               className="animation"
               style={{ "--i": 17, "--j": 0, width: 250 }}
             >
-              Welcome To Dhandho
+              Welcome To
+              <img src={logo} height={"90px"} alt="Logo" />
             </h2>
-            <p className="animation" style={{ "--i": 18, "--j": 1 }}>
-            </p>
+            <p className="animation" style={{ "--i": 18, "--j": 1 }}></p>
           </div>
         </div>
       </div>

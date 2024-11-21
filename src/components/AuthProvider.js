@@ -1,24 +1,42 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import supabase from "../supabaseClient";
-import Toast from "./Toast";
-import { useNavigate } from "react-router-dom";
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import supabase from '../supabaseClient';
+import Toast from './Toast';
+import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [toast, setToast] = useState({ show: false, type: "", message: "" });
+  const [userBusinessData, setUserBusinessData] = useState(null);
+  const [toast, setToast] = useState({ show: false, type: '', message: '' });
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         setUser(session?.user ?? null);
+        if (session?.user) {
+          // Fetch the business data associated with the user (owner_id)
+          const { data, error } = await supabase
+            .from('businesses')
+            .select('*')
+            .eq('owner_id', session.user.id)
+            .single();
+          console.log('data,error', data,error)
+          if (data) {
+            setUserBusinessData(data); // Set the business data in the state
+          } else if (error) {
+            setToast({ show: true, type: 'danger', message: `${error.message}` });
+          }
+        } else {
+          setUserBusinessData(null); // Clear business if the user logs out
+        }
         setLoading(false);
       }
     );
 
+    // Cleanup the listener when the component is unmounted
     return () => {
       listener?.subscription.unsubscribe();
     };
@@ -38,7 +56,7 @@ const AuthProvider = ({ children }) => {
         setToast({
           show: true,
           type: "warning",
-          message: `Your request for business ${business_id} is ${request_status}.`,
+          message: "Your request for business ${business_id} is ${request_status}",
         });
         return;
       }
@@ -115,25 +133,31 @@ const AuthProvider = ({ children }) => {
       .select("*")
       .eq("email", email)
       .single();
-
+  
     if (error) {
+      // Only show this toast if there is an actual error (e.g., network issue, query failure)
       setToast({
         show: true,
         type: "warning",
         message: "Error checking request status.",
       });
-      return;
-    } else {
-      setToast({
-        show: true,
-        type: "info",
-        message: `The request for ${email} associated with ${data.business_id} business is: ${data.request_status}`,
-      });
-      return data;
+      return null; // Return null if there was an error in the query
+    } 
+  
+    // If no request data is found, show the "No request found" message and return null
+    if (!data) {
+      return null; // No request found, return null (we'll handle this case in handleCheckRequestSubmit)
     }
+  
+    // If we have valid data, show the status and return the data
+    setToast({
+      show: true,
+      type: "info",
+      message: `The request for ${email} associated with ${data.business_id} business is: ${data.request_status}`,
+    });
+    return data; // Return the data if the request exists
   };
-
-  const employeeSignUp = async ({
+    const employeeSignUp = async ({
     firstName,
     lastName,
     email,
@@ -192,7 +216,9 @@ const AuthProvider = ({ children }) => {
 
   const signOut = async () => {
     await supabase.auth.signOut();
-    setToast({ show: true, type: "info", message: "Successfully signed out!" });
+    setUser(null);
+    // setUserBusiness(null);
+    setToast({ show: true, type: 'info', message: 'Successfully signed out!' });
   };
 
   const handleToastClose = () => {
@@ -200,19 +226,7 @@ const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        signIn,
-        businessSignUp,
-        employeeSignUp,
-        newEmployeeSignUp,
-        signOut,
-        employeeSignIn,
-        checkRequest,
-      }}
-    >
+    <AuthContext.Provider value={{ user, loading, userBusinessData, signIn, businessSignUp, employeeSignUp, newEmployeeSignUp, signOut, employeeSignIn, checkRequest }}>
       {children}
       <Toast
         type={toast.type}

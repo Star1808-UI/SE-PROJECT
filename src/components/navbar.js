@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
+import "./custom.css";
 import {
   FaHome,
   FaBox,
@@ -10,6 +11,7 @@ import {
 } from "react-icons/fa";
 import logo from "../assets/Dhandho_white_crop.png";
 // import BusinessSearch from "./BusinessSearch";
+import { MdInventory } from "react-icons/md";
 
 function Navbar() {
   const { user, signOut } = useAuth();
@@ -73,42 +75,32 @@ function Navbar() {
           </li>
           <li
             className="nav-item align-items-center me-3 rounded"
-            style={navItemStyle("/Products")}
-            onMouseEnter={() => setHoveredIndex("/Products")}
+            style={navItemStyle("/products")}
+            onMouseEnter={() => setHoveredIndex("/products")}
             onMouseLeave={() => setHoveredIndex(null)}
           >
-            <Link className="nav-link" to="/Products">
+            <Link className="nav-link" to="/products">
               <FaBox className="me-2" /> Products
             </Link>
           </li>
           <li
             className="nav-item align-items-center me-3 rounded"
-            style={navItemStyle("/Orders")}
-            onMouseEnter={() => setHoveredIndex("/Orders")}
+            style={navItemStyle("/orders")}
+            onMouseEnter={() => setHoveredIndex("/orders")}
             onMouseLeave={() => setHoveredIndex(null)}
           >
-            <Link className="nav-link" to="/Orders">
+            <Link className="nav-link" to="/orders">
               <FaList className="me-2" /> Orders
             </Link>
           </li>
           <li
             className="nav-item align-items-center me-3 rounded "
-            style={navItemStyle("/Inventory")}
-            onMouseEnter={() => setHoveredIndex("/Inventory")}
+            style={navItemStyle("/inventory")}
+            onMouseEnter={() => setHoveredIndex("/inventory")}
             onMouseLeave={() => setHoveredIndex(null)}
           >
-            <Link className="nav-link" to="/Inventory">
-              <FaWarehouse className="me-2" /> Inventory
-            </Link>
-          </li>
-          <li
-            className="nav-item align-items-center me-3 rounded "
-            style={navItemStyle("/Profile")}
-            onMouseEnter={() => setHoveredIndex("/Profile")}
-            onMouseLeave={() => setHoveredIndex(null)}
-          >
-            <Link className="nav-link" to="/Profile">
-              <FaWarehouse className="me-2" /> Profile
+            <Link className="nav-link" to="/inventory">
+              <MdInventory className="me-2" /> Inventory
             </Link>
           </li>
         </ul>

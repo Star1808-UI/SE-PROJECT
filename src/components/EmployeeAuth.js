@@ -83,15 +83,32 @@ const EmployeeAuth = () => {
   const handleCheckRequestSubmit = async (e) => {
     e.preventDefault();
     const request = await checkRequest({ email });
-    if (request.request_status === "approved") {
-      setIsRequestApproved(true);
-      setFirstName(request.first_name);
-      setLastName(request.last_name);
-      setPhone(request.phone);
-      setBusinessId(request.business_id);
+    
+    if (request) {
+      if (request.request_status === "approved") {
+        setIsRequestApproved(true);
+        setFirstName(request.first_name);
+        setLastName(request.last_name);
+        setPhone(request.phone);
+        setBusinessId(request.business_id);
+      } else {
+        setToast({
+          show: true,
+          type: "info",
+          message: `The request status is: ${request.request_status}`,
+        });
+      }
+    } else {
+      // Handle the case where no request was found (no request or valid data)
+      setToast({
+        show: true,
+        type: "warning",
+        message: "No request found for the provided email.",
+      });
     }
   };
-
+  
+  
   const handleSignUpSubmit = (e) => {
     e.preventDefault();
     if (password !== confirmPassword) {
@@ -344,6 +361,7 @@ const EmployeeAuth = () => {
               style={{ "--i": 1, "--j": 21, marginLeft: -40, marginTop: -20 }}
               className="animation"
             >
+              <h2>Welcome Back To</h2>
               <img src={logo} height={"90px"} alt="Logo" />
             </div>
           </div>
@@ -533,7 +551,8 @@ const EmployeeAuth = () => {
               className="animation"
               style={{ "--i": 17, "--j": 0, width: 250 }}
             >
-              Welcome To Dhandho
+              Welcome To
+              <img src={logo} height={"90px"} alt="Logo" />
             </h2>
             <p className="animation" style={{ "--i": 18, "--j": 1 }}>
             </p>
