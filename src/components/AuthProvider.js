@@ -23,7 +23,7 @@ const AuthProvider = ({ children }) => {
             .select('*')
             .eq('owner_id', session.user.id)
             .single();
-          console.log('data,error', data,error)
+          
           if (data) {
             setUserBusinessData(data); // Set the business data in the state
           } else if (error) {
@@ -49,14 +49,14 @@ const AuthProvider = ({ children }) => {
       .eq("email", email)
       .single();
     if (data) {
-      const { request_status, business_id } = employeeRequest;
+      const { request_status, business_id } = data;
 
       if (request_status === "pending" || request_status === "rejected") {
         // Show message about request status
         setToast({
           show: true,
           type: "warning",
-          message: "Your request for business ${business_id} is ${request_status}",
+          message: `Your request for business ${business_id} is ${request_status}.`,
         });
         return;
       }
@@ -133,31 +133,25 @@ const AuthProvider = ({ children }) => {
       .select("*")
       .eq("email", email)
       .single();
-  
+
     if (error) {
-      // Only show this toast if there is an actual error (e.g., network issue, query failure)
       setToast({
         show: true,
         type: "warning",
         message: "Error checking request status.",
       });
-      return null; // Return null if there was an error in the query
-    } 
-  
-    // If no request data is found, show the "No request found" message and return null
-    if (!data) {
-      return null; // No request found, return null (we'll handle this case in handleCheckRequestSubmit)
+      return;
+    } else {
+      setToast({
+        show: true,
+        type: "info",
+        message: `The request for ${email} associated with ${data.business_id} business is: ${data.request_status}`,
+      });
+      return data;
     }
-  
-    // If we have valid data, show the status and return the data
-    setToast({
-      show: true,
-      type: "info",
-      message: `The request for ${email} associated with ${data.business_id} business is: ${data.request_status}`,
-    });
-    return data; // Return the data if the request exists
   };
-    const employeeSignUp = async ({
+
+  const employeeSignUp = async ({
     firstName,
     lastName,
     email,

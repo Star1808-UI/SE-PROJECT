@@ -1,7 +1,4 @@
-import React, { useEffect, useState } from "react";
-import supabase from "../supabaseClient";
-import { useAuth } from "../components/AuthProvider";
-import { MdDelete, MdRemoveRedEye } from "react-icons/md";
+import React from "react";
 
 export default function Inventory() {
   const { userBusinessData } = useAuth();
@@ -68,334 +65,113 @@ export default function Inventory() {
   };
 
   return (
-    <>
-      <style>
-        {`
-    body {
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f8f9fc;
-      margin: 0;
-      padding: 0;
-    }
+    <div className="container mt-4">
+      <h1 className="text-center mb-4 animate__animated animate__fadeIn">Inventory Page</h1>
 
-    .container {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 20px;
-      background-color: #ffffff;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-
-    h2.total-products {
-      text-align: center;
-      color: #1abc9c;
-      margin: 10px 0;
-      font-size: 1.5em;
-      font-weight: 600;
-    }
-
-    p.page-info {
-      text-align: center;
-      color: #7f8c8d;
-      margin-bottom: 30px;
-      font-size: 1.1em;
-    }
-
-    .product-box {
-      background: linear-gradient(145deg, #ffffff, #f0f1f6);
-      border: 1px solid #ecf0f1;
-      border-radius: 10px;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      padding: 15px;
-      text-align: center;
-      box-shadow: 4px 4px 8px #d1d9e6, -4px -4px 8px #ffffff;
-    }
-
-    .product-box:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-    }
-
-    .product-box img {
-      width: 100%;
-      height: 180px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-
-    .product-box h3 {
-      margin: 15px 0 10px;
-      font-size: 1.3em;
-      color: #34495e;
-      font-weight: bold;
-    }
-
-    .product-box p {
-      color: #2c3e50;
-      margin: 5px 0;
-      font-size: 1em;
-    }
-
-    .product-box .price {
-      font-weight: bold;
-      color: #e74c3c;
-      font-size: 1.1em;
-    }
-
-    .product-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 15px;
-      margin-top: 20px;
-    }
-
-    .product-buttons .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2em;
-      padding: 10px 15px;
-      border-radius: 50px;
-      color: #ffffff;
-      transition: background-color 0.3s ease, transform 0.3s ease;
-    }
-
-    .btn-delete {
-      background-color: #e74c3c;
-      position: relative;
-    }
-
-    .btn-delete.loading {
-      background-color: #e67e22;
-      cursor: not-allowed;
-    }
-
-    .btn-delete .loader-icon {
-      position: absolute;
-      width: 1em;
-      height: 1em;
-      border: 2px solid #fff;
-      border-top: 2px solid transparent;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .loader {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      background-color: #f8f9fc;
-    }
-
-    .spinner-border {
-      width: 3.5rem;
-      height: 3.5rem;
-      color: #1abc9c;
-    }
-    
-    .delete-modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-    }
-
-    .modal-content {
-      background: #ffffff;
-      padding: 20px 30px;
-      border-radius: 8px;
-      text-align: center;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-      max-width: 400px;
-      width: 90%;
-    }
-
-    .modal-content h4 {
-      font-size: 1.5rem;
-      color: #e74c3c;
-      margin-bottom: 10px;
-    }
-
-    .modal-content p {
-      font-size: 1rem;
-      color: #2c3e50;
-      margin-bottom: 20px;
-    }
-
-    .modal-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 15px;
-    }
-
-    .modal-buttons .btn {
-      padding: 10px 20px;
-      border: none;
-      border-radius: 50px;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: background-color 0.3s ease, transform 0.3s ease;
-    }
-
-    .confirm-btn {
-      background-color: #e74c3c;
-      color: #ffffff;
-    }
-
-    .confirm-btn:hover {
-      background-color: #c0392b;
-      color: #ffffff;
-    }
-
-    .cancel-btn {
-      background-color: #bdc3c7;
-      color: #2c3e50;
-    }
-
-    .cancel-btn:hover {
-      background-color: #95a5a6;
-    }
-
-  `}
-      </style>
-
-      <div>
-        <h2 className="total-products">
-          Total Products Available: {products.length}
-        </h2>
-        <p className="page-info">
-          Explore our wide range of products. Below, you'll find details on each
-          item, including a brief description and price.
-        </p>
-
-        {isLoading ? (
-          <div className="loader">
-            <div className="spinner-border" role="status">
-              <span className="sr-only"></span>
-            </div>
-          </div>
-        ) : (
-          <div className="container">
-            <div className="category">
-              <div className="row">
-                {products.map((product) => (
-                  <div key={product.id} className="col-lg-4 col-md-6 mb-4">
-                    <div className="product-box">
-                      <img
-                        src={
-                          product.image_url ||
-                          "https://via.placeholder.com/300x200"
-                        }
-                        alt={product.product_name}
-                      />
-                      <h3>{product.product_name}</h3>
-                      <p>Rate: ${product.rate}</p>
-                      <p>MRP: ${product.mrp}</p>
-                      <p className="price">Cost Price: ${product.cost_price}</p>
-                      <p>Quantity in Carton: {product.qty_in_ctn || "N/A"}</p>
-                      <div className="product-buttons">
-                        <button
-                          className={`btn btn-delete ${
-                            deleteLoading === product.id ? "loading" : ""
-                          }`}
-                          onClick={() => handleDelete(product.id)}
-                          disabled={deleteLoading === product.id}
-                          style={{
-                            backgroundColor: "#e74c3c",
-                            color: "#ffffff",
-                            border: "none",
-                            transition:
-                              "background-color 0.3s ease, transform 0.3s ease",
-                            width: "50px", // Fixed width
-                            height: "50px", // Fixed height
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                          onMouseEnter={(e) => {
-                            if (deleteLoading !== product.id) {
-                              e.target.style.backgroundColor = "#c0392b";
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            if (deleteLoading !== product.id) {
-                              e.target.style.backgroundColor = "#e74c3c";
-                            }
-                          }}
-                        >
-                          {deleteLoading === product.id ? (
-                            <div className="loader-icon"></div>
-                          ) : (
-                            <MdDelete />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-        {selectedProduct && (
-          <div className="product-modal">
-            <div className="modal-content">
-              <h3>{selectedProduct.product_name}</h3>
-              <img
-                src={
-                  selectedProduct.image_url ||
-                  "https://via.placeholder.com/300x200"
-                }
-                alt={selectedProduct.product_name}
-              />
-              <p>Rate: ${selectedProduct.rate}</p>
-              <p>MRP: ${selectedProduct.mrp}</p>
-              <p>Cost Price: ${selectedProduct.cost_price}</p>
-              <p>Quantity in Carton: {selectedProduct.qty_in_ctn || "N/A"}</p>
-              <button onClick={() => setSelectedProduct(null)}>Close</button>
-            </div>
-          </div>
-        )}
-        {showDeleteModal && (
-          <div className="delete-modal">
-            <div className="modal-content">
-              <h4>Confirm Delete</h4>
-              <p>
-                Are you sure you want to delete this product? This action cannot
-                be undone.
+      <div className="row row-cols-1 row-cols-md-3 g-4">
+        {/* Product Card 1 */}
+        <div className="col">
+          <div
+            className="hover-effect card h-100 shadow-lg custom-card animate__animated animate__fadeIn animate__delay-1s"
+            style={{
+              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+            }}
+          >
+            <img
+              src="https://via.placeholder.com/300x200.png?text=Product+Image"
+              className="card-img-top"
+              alt="Product"
+            />
+            <div className="card-body d-flex flex-column">
+              <h5 className="card-title hover-text-primary">Product Name</h5>
+              <p className="card-text text-muted">
+                This is a short description of the product. It's a placeholder text for now.
               </p>
-              <div className="modal-buttons">
-                <button
-                  className="btn confirm-btn"
-                  onClick={() => confirmDelete(showDeleteModal)}
-                >
-                  Delete
-                </button>
-                <button className="btn cancel-btn" onClick={cancelDelete}>
-                  Cancel
-                </button>
+              <div className="mt-auto">
+                <p className="card-text fw-bold text-primary">$29.99</p>
+                <a href="#" className="btn btn-primary w-100 hover-scale-105">
+                  Add to Cart
+                </a>
               </div>
             </div>
           </div>
-        )}
+        </div>
+
+        {/* Product Card 2 */}
+        <div className="col">
+          <div
+            className="hover-effect card h-100 shadow-lg custom-card animate__animated animate__fadeIn animate__delay-2s"
+            style={{
+              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+            }}
+          >
+            <img
+              src="https://via.placeholder.com/300x200.png?text=Product+Image+2"
+              className="card-img-top"
+              alt="Product"
+            />
+            <div className="card-body d-flex flex-column">
+              <h5 className="card-title hover-text-primary">Another Product</h5>
+              <p className="card-text text-muted">
+                A description of this product. It's a placeholder text for now.
+              </p>
+              <div className="mt-auto">
+                <p className="card-text fw-bold text-primary">$39.99</p>
+                <a href="#" className="btn btn-primary w-100 hover-scale-105">
+                  Add to Cart
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Product Card 3 */}
+        <div className="col">
+          <div
+            className="hover-effect card h-100 shadow-lg custom-card animate__animated animate__fadeIn animate__delay-3s"
+            style={{
+              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+            }}
+          >
+            <img
+              src="https://via.placeholder.com/300x200.png?text=Product+Image+3"
+              className="card-img-top"
+              alt="Product"
+            />
+            <div className="card-body d-flex flex-column">
+              <h5 className="card-title hover-text-primary">Product Three</h5>
+              <p className="card-text text-muted">
+                This is the description for a third product. It's a placeholder text for now.
+              </p>
+              <div className="mt-auto">
+                <p className="card-text fw-bold text-primary">$49.99</p>
+                <a href="#" className="btn btn-primary w-100 hover-scale-105">
+                  Add to Cart
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </>
+
+      <style jsx>{`
+        /* Hover effect for the card */
+.custom-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* When the card is hovered */
+.custom-card:hover {
+  transform: translateY(-15px) scale(1.05); /* Move up and scale slightly */
+  
+  /* Enhanced shadow effect */
+  box-shadow: 
+    0 4px 6px rgba(0, 0, 0, 0.1),    /* Subtle small shadow */
+    0 10px 20px rgba(0, 0, 0, 0.15),   /* Medium shadow */
+    0 15px 40px rgba(0, 0, 0, 0.2);    /* Larger shadow for depth */
+}
+
+      `}</style>
+    </div>
   );
 }

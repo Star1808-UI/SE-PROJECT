@@ -2,7 +2,6 @@ import React from "react";
 import { useLocation, Navigate } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 
-
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth(); // Check for `user` state
   const location = useLocation();

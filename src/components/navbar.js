@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import "./custom.css";
+
 import {
   FaHome,
   FaBox,
@@ -9,9 +10,10 @@ import {
   FaSignInAlt,
   FaWarehouse,
 } from "react-icons/fa";
+import { MdInventory } from "react-icons/md";
+import { ImMakeGroup } from "react-icons/im";
 import logo from "../assets/Dhandho_white_crop.png";
 // import BusinessSearch from "./BusinessSearch";
-import { MdInventory } from "react-icons/md";
 
 function Navbar() {
   const { user, signOut } = useAuth();
@@ -75,32 +77,32 @@ function Navbar() {
           </li>
           <li
             className="nav-item align-items-center me-3 rounded"
-            style={navItemStyle("/products")}
-            onMouseEnter={() => setHoveredIndex("/products")}
+            style={navItemStyle("/Products")}
+            onMouseEnter={() => setHoveredIndex("/Products")}
             onMouseLeave={() => setHoveredIndex(null)}
           >
-            <Link className="nav-link" to="/products">
+            <Link className="nav-link" to="/Products">
               <FaBox className="me-2" /> Products
             </Link>
           </li>
           <li
             className="nav-item align-items-center me-3 rounded"
-            style={navItemStyle("/orders")}
-            onMouseEnter={() => setHoveredIndex("/orders")}
+            style={navItemStyle("/Orders")}
+            onMouseEnter={() => setHoveredIndex("/Orders")}
             onMouseLeave={() => setHoveredIndex(null)}
           >
-            <Link className="nav-link" to="/orders">
+            <Link className="nav-link" to="/Orders">
               <FaList className="me-2" /> Orders
             </Link>
           </li>
           <li
             className="nav-item align-items-center me-3 rounded "
-            style={navItemStyle("/inventory")}
-            onMouseEnter={() => setHoveredIndex("/inventory")}
+            style={navItemStyle("/Connections")}
+            onMouseEnter={() => setHoveredIndex("/Connections")}
             onMouseLeave={() => setHoveredIndex(null)}
           >
-            <Link className="nav-link" to="/inventory">
-              <MdInventory className="me-2" /> Inventory
+            <Link className="nav-link" to="/Connections">
+              <ImMakeGroup className="me-2" /> Connections
             </Link>
           </li>
         </ul>
