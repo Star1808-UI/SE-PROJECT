@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import supabase from "../supabaseClient";
 import { useAuth } from "../components/AuthProvider";
 import Toast from "../components/Toast";
-import TextField from "@mui/material/TextField";
-import SideBar from "./sidebar";
+import { useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -11,7 +10,6 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import { Link } from "react-router-dom";
 
 const Connections = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -24,6 +22,7 @@ const Connections = () => {
   const [sentRequests, setSentRequests] = useState([]);
   const [receivedRequests, setReceivedRequests] = useState([]);
   const [showPendingModal, setShowPendingModal] = useState(false);
+  const navigate = useNavigate(); // Initialize the navigate function
 
   useEffect(() => {
     const fetchBusinessRelations = async () => {
@@ -75,31 +74,27 @@ const Connections = () => {
   const fetchPendingRequests = async () => {
     if (!userBusinessData?.business_uid) return;
 
-    const { data, error } = await supabase
-      .from("business_requests")
-      .select(
-        `
-        request_id,
-        from_business_uid,
-        to_business_uid,
-        request_status,
-        created_at,
-        relation_type,
-        business_from:businesses!from_business_uid(business_name),
-        business_to:businesses!to_business_uid(business_name)
-      `
-      )
-      .or(
-        `from_business_uid.eq.${userBusinessData.business_uid},to_business_uid.eq.${userBusinessData.business_uid}`
-      );
-    if (error) {
-      setToast({
-        type: "danger",
-        message: `Error fetching pending requests: ${error.message}`,
-        show: true,
-      });
-      setTimeout(() => setToast({ ...toast, show: false }), 5000);
-    }
+      const { data, error } = await supabase
+        .from('business_requests')
+        .select(`
+            request_id,
+            from_business_uid,
+            to_business_uid,
+            request_status,
+            created_at,
+            relation_type,
+            business_from:businesses!from_business_uid(business_name),
+            business_to:businesses!to_business_uid(business_name)
+          `)
+        .or(`from_business_uid.eq.${userBusinessData.business_uid},to_business_uid.eq.${userBusinessData.business_uid}`);
+      if (error) {
+        setToast({
+          type: 'danger',
+          message: `Error fetching pending requests: ${error.message}`,
+          show: true,
+        });
+        setTimeout(() => setToast({ ...toast, show: false }), 5000);
+      }
 
     if (data) {
       const sentRequests = data.filter(
@@ -264,6 +259,9 @@ const Connections = () => {
       setTimeout(() => setToast({ ...toast, show: false }), 5000);
     }
   };
+  const handleBusinessClick = (businessUid) => {
+    navigate(`/business/${businessUid}`); // Navigate to the BusinessDetails page
+  };
 
   return (
     <div className="container mt-3">
@@ -276,13 +274,35 @@ const Connections = () => {
         />
       )}
 
-      {/* <h2>Connections</h2> */}
+      {/* Vertical Toolbar at the Bottom Right */}
+      <div className="position-fixed bottom-0 end-0 m-4 d-flex flex-column align-items-center" style={{ zIndex: 1050 }}>
+        {/* Pending Requests Button */}
+        <button
+          className="btn btn-warning rounded-circle p-3 mb-3 shadow-lg"
+          style={{
+            transition: "transform 0.3s ease-in-out",
+          }}
+          onClick={() => setShowPendingModal(true)}
+          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        >
+          <i className="bx bx-time" style={{ fontSize: '30px' }}></i>
+        </button>
 
-      {/* Replace the previous toolbar with the new SideBar */}
-      <SideBar
-        onPendingClick={() => setShowPendingModal(true)} // Handle Pending Requests button click
-        onNewConnectionClick={() => setShowModal(true)} // Handle New Connection button click
-      />/
+        {/* New Connection Button */}
+        <button
+          className="btn btn-dark rounded-circle p-3 mb-3 shadow-lg"
+          style={{
+            transition: "transform 0.3s ease-in-out",
+          }}
+          onClick={() => setShowModal(true)}
+          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        >
+          <i className="bx bx-user-plus" style={{ fontSize: '30px' }}></i>
+        </button>
+
+      </div>
 
       {/* New Connection Modal */}
       {showModal && (
@@ -480,12 +500,9 @@ const Connections = () => {
         </div>
       )}
 
-      <div className="container my-4">
-        <h2 className="text-danger-emphasis mb-4 fw-bold">
-          Business Relations
-        </h2>
+      <div className="container my-5">
+        <h2 className="text-center mb-4">Business Connections</h2>
 
-        {/* Customer Table */}
         <div className="mb-4">
           <h3 className="text-secondary mb-3">Customer Business Relations</h3>
           <Table className="bg-light rounded shadow-lg">

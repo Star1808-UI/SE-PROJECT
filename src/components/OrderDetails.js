@@ -81,7 +81,7 @@ const OrderDetails = () => {
         console.error("Error fetching order details:", error.message);
         setToast({
           type: "danger",
-          message: `Failed to fetch order details: ${error.message}`,
+          message: `Failed to fetch order details: ₹{error.message}`,
           show: true,
         });
         setTimeout(() => setToast({ ...toast, show: false }), 5000);
@@ -135,16 +135,6 @@ const OrderDetails = () => {
       )}
 
       <h2>Order Details</h2>
-      <button
-        className="back-anchor-container"
-        onClick={() => {
-          navigate("/rolePage");
-        }}
-      >
-        <i className="bx bx-arrow-back"></i>
-        Back
-      </button>
-
       <div className="card">
         <div className="card-header"  style={{ color: "white",backgroundColor: "black" }}>
           <h4>Order ID: {orderDetails.order_id}</h4>
@@ -157,7 +147,7 @@ const OrderDetails = () => {
             <strong>To Store:</strong> {orderDetails.to_store.business_name}
           </p>
           <p>
-            <strong>Amount:</strong> ${orderDetails.amount.toFixed(2)}
+            <strong>Amount:</strong> ₹{orderDetails.amount.toFixed(2)}
           </p>
           <p>
             <strong>Placed By:</strong> {userNames[orderDetails.placed_by]}
@@ -198,13 +188,13 @@ const OrderDetails = () => {
                   <TableCell>{item.qty_in_pcs}</TableCell>
                   <TableCell>{item.qty_in_ctn}</TableCell>
                   <TableCell>
-                    ${(item.products.rate * item.qty_in_pcs).toFixed(2)}
+                    ₹{(item.products.rate * item.qty_in_pcs).toFixed(2)}
                   </TableCell>
                   <TableCell>
-                    ${(item.products.cost_price * item.qty_in_pcs).toFixed(2)}
+                    ₹{(item.products.cost_price * item.qty_in_pcs).toFixed(2)}
                   </TableCell>
                   <TableCell>
-                    ${(item.products.mrp * item.qty_in_pcs).toFixed(2)}
+                    ₹{(item.products.mrp * item.qty_in_pcs).toFixed(2)}
                   </TableCell>
                 </TableRow>
               ))

@@ -36,7 +36,7 @@ function App() {
             <Route path="/profile" element={<ProtectedRoute><><Navbar /><Profile /></></ProtectedRoute>} />
             <Route path="/place-order" element={<ProtectedRoute><><Navbar /><PlaceOrder /></></ProtectedRoute>} />
             <Route path="/order/:orderId" element={<ProtectedRoute><><Navbar /><OrderDetails /></></ProtectedRoute>} />
-            <Route path="/business/:businessID" element={<ProtectedRoute><><Navbar /><BusinessDetails /></></ProtectedRoute>} />
+            <Route path="/business/:businessUid" element={<ProtectedRoute><><Navbar /><BusinessDetails /></></ProtectedRoute>} />
           </Routes>
         </ContextProvider>
       </AuthProvider>

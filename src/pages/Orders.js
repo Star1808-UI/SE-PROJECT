@@ -89,6 +89,10 @@ const Orders = () => {
     navigate("/place-order");
   };
 
+  const handleRowClick = (orderId) => {
+    navigate(`/order/${orderId}`); // Navigate to the order details page
+  };
+
   return (
     <div className="container mt-4">
       {/* Toast Notifications */}
@@ -119,93 +123,96 @@ const Orders = () => {
 
       {/* From Store Orders Table */}
       <div className="mb-4">
-        <h3 className="text-secondary mb-3">Orders from Your Store</h3>
-        <Table className="bg-light rounded shadow-lg">
-          <TableHead className="bg-black">
-            <TableRow>
-              <TableCell style={{ color: "white" }}>Order ID</TableCell>
-              <TableCell style={{ color: "white" }}>Created At</TableCell>
-              <TableCell style={{ color: "white" }}>From Store</TableCell>
-              <TableCell style={{ color: "white" }}>To Store</TableCell>
-              <TableCell style={{ color: "white" }}>Amount</TableCell>
-              <TableCell style={{ color: "white" }}>Placed By</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {fromOrders.length > 0 ? (
-              fromOrders.map((order) => (
-                <TableRow key={order.order_id}>
-                  <TableCell>
-                    {/* Link to OrderDetails page */}
-                    <Link to={`/order/${order.order_id}`}>
-                      {order.order_id}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    {new Date(order.created_at).toLocaleString()}
-                  </TableCell>
-                  <TableCell>{order.from_store.business_name}</TableCell>
-                  <TableCell>{order.to_store.business_name}</TableCell>
-                  <TableCell>{order.amount.toFixed(2)}</TableCell>
-                  <TableCell>{userNames[order.placed_by]}</TableCell>{" "}
-                  {/* Display user name */}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan="6" className="text-center">
-                  No orders found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+  <h4>Orders from Your Store</h4>
+  <style>
+    {`
+      .order-row:hover {
+        background-color: #f1f1f1; /* Light gray background on hover */
+        transition: background-color 0.3s ease; /* Smooth transition */
+      }
+    `}
+  </style>
+  <Table className="bg-light rounded shadow-lg">
+    <TableHead className="bg-black">
+      <TableRow>
+        <TableCell style={{ color: "white" }}>Order ID</TableCell>
+        <TableCell style={{ color: "white" }}>Created At</TableCell>
+        <TableCell style={{ color: "white" }}>To Store</TableCell>
+        <TableCell style={{ color: "white" }}>Amount</TableCell>
+        <TableCell style={{ color: "white" }}>Placed By</TableCell>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      {fromOrders.length > 0 ? (
+        fromOrders.map((order) => (
+          <TableRow
+            key={order.order_id}
+            className="cursor-pointer order-row" // Apply the hover class here
+            onClick={() => handleRowClick(order.order_id)}
+          >
+            <TableCell>{order.order_id}</TableCell>
+            <TableCell>{new Date(order.created_at).toLocaleString()}</TableCell>
+            <TableCell>{order.to_store.business_name}</TableCell>
+            <TableCell>{order.amount.toFixed(2)}</TableCell>
+            <TableCell>{userNames[order.placed_by]}</TableCell>
+          </TableRow>
+        ))
+      ) : (
+        <TableRow>
+          <TableCell colSpan="6" className="text-center">
+            No orders found.
+          </TableCell>
+        </TableRow>
+      )}
+    </TableBody>
+  </Table>
+</div>
 
-      {/* To Store Orders Table */}
-      <div className="mb-4">
-        <h3 className="text-secondary mb-3">Orders to Your Stores</h3>
-        <Table className="bg-light rounded shadow-lg">
-          <TableHead className="bg-black">
-            <TableRow>
-              <TableCell style={{ color: "white" }}>Order ID</TableCell>
-              <TableCell style={{ color: "white" }}>Created At</TableCell>
-              <TableCell style={{ color: "white" }}>From Store</TableCell>
-              <TableCell style={{ color: "white" }}>To Store</TableCell>
-              <TableCell style={{ color: "white" }}>Amount</TableCell>
-              <TableCell style={{ color: "white" }}>Placed By</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {toOrders.length > 0 ? (
-              toOrders.map((order) => (
-                <TableRow key={order.order_id}>
-                  <TableCell>
-                    {/* Link to OrderDetails page */}
-                    <Link to={`/order/${order.order_id}`}>
-                      {order.order_id}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    {new Date(order.created_at).toLocaleString()}
-                  </TableCell>
-                  <TableCell>{order.from_store.business_name}</TableCell>
-                  <TableCell>{order.to_store.business_name}</TableCell>
-                  <TableCell>{order.amount.toFixed(2)}</TableCell>
-                  <TableCell>{userNames[order.placed_by]}</TableCell>{" "}
-                  {/* Display user name */}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan="6" className="text-center">
-                  No orders found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+{/* To Store Orders Table */}
+<div className="mb-4">
+  <style>
+    {`
+      .order-row:hover {
+        background-color: #e0e0e0; /* Light gray background on hover */
+        transition: background-color 0.3s ease; /* Smooth transition */
+      }
+    `}
+  </style>
+  <Table className="bg-light rounded shadow-lg">
+    <TableHead className="bg-black">
+      <TableRow>
+        <TableCell style={{ color: "white" }}>Order ID</TableCell>
+        <TableCell style={{ color: "white" }}>Created At</TableCell>
+        <TableCell style={{ color: "white" }}>From Store</TableCell>
+        <TableCell style={{ color: "white" }}>Amount</TableCell>
+        <TableCell style={{ color: "white" }}>Placed By</TableCell>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      {toOrders.length > 0 ? (
+        toOrders.map((order) => (
+          <TableRow
+            key={order.order_id}
+            className="cursor-pointer order-row" // Apply the hover class here
+            onClick={() => handleRowClick(order.order_id)}
+          >
+            <TableCell>{order.order_id}</TableCell>
+            <TableCell>{new Date(order.created_at).toLocaleString()}</TableCell>
+            <TableCell>{order.from_store.business_name}</TableCell>
+            <TableCell>{order.amount.toFixed(2)}</TableCell>
+            <TableCell>{userNames[order.placed_by]}</TableCell>
+          </TableRow>
+        ))
+      ) : (
+        <TableRow>
+          <TableCell colSpan="6" className="text-center">
+            No orders found.
+          </TableCell>
+        </TableRow>
+      )}
+    </TableBody>
+  </Table>
+</div>
     </div>
   );
 };

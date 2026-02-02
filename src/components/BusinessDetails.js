@@ -1,79 +1,61 @@
-// src/BusinessDetails.js
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom"; // Import useParams hook
-import supabase from "../supabaseClient";
+// src/pages/BusinessDetails.js
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import supabase from '../supabaseClient';
+import { useAuth } from '../components/AuthProvider';
+import Toast from '../components/Toast';
 
 const BusinessDetails = () => {
-  const { businessID } = useParams(); // Extract the businessID from the URL params
-  const [business, setBusiness] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { businessUid } = useParams(); // Get business UID from URL
+  const [businessDetails, setBusinessDetails] = useState(null);
+  const [toast, setToast] = useState({ type: '', message: '', show: false });
+  const { userBusinessData } = useAuth();
 
   useEffect(() => {
-    const fetchBusinessData = async () => {
+    const fetchBusinessDetails = async () => {
       const { data, error } = await supabase
-        .from("businesses")
-        .select("*")
-        .eq("business_id", businessID) // Use the businessID from the URL to fetch the specific business
-        .single();
+        .from('businesses')
+        .select('*')
+        .eq('business_uid', businessUid)
+        .single(); // Fetch only the business with matching business_uid
 
       if (error) {
-        setError(error.message);
-        setLoading(false);
-      } else {
-        setBusiness(data);
-        setLoading(false);
+        setToast({
+          type: 'danger',
+          message: `Error fetching business details: ${error.message}`,
+          show: true,
+        });
+        setTimeout(() => setToast({ ...toast, show: false }), 5000);
+      }
+
+      if (data) {
+        setBusinessDetails(data);
       }
     };
 
-    fetchBusinessData();
-  }, [businessID]); // Fetch data whenever the businessID changes
-
-  if (loading) {
-    return <div className="text-center">Loading...</div>;
-  }
-
-  if (error) {
-    return <div className="text-center text-danger">Error: {error}</div>;
-  }
+    if (businessUid) {
+      fetchBusinessDetails();
+    }
+  }, [businessUid, toast]);
 
   return (
     <div className="container mt-5">
-      <h1>Business Details</h1>
-      {business ? (
-        <div className="card">
-          <div className="card-header">
-            <h3>{business.business_name}</h3>
-          </div>
-          <div className="card-body">
-            <p>
-              <strong>Slogan:</strong>{" "}
-              {business.slogan || "No slogan available"}
-            </p>
-            <p>
-              <strong>Owner:</strong> {business.owner_name || "Not Available"}
-            </p>
-            <p>
-              <strong>Contact:</strong> {business.contact || "Not Available"}
-            </p>
-            <p>
-              <strong>Email:</strong>{" "}
-              {business.business_email || "Not Available"}
-            </p>
-            <p>
-              <strong>Address:</strong> {business.address || "Not Available"}
-            </p>
-            <p>
-              <strong>Created At:</strong>{" "}
-              {new Date(business.created_at).toLocaleString()}
-            </p>
-          </div>
-          <div className="card-footer text-muted">
-            Business ID: {business.business_id}
-          </div>
+      {toast.show && (
+        <Toast type={toast.type} message={toast.message} show={toast.show} onClose={() => setToast({ ...toast, show: false })} />
+      )}
+
+      <h2>Business Details</h2>
+
+      {businessDetails ? (
+        <div>
+          <h3>{businessDetails.business_name}</h3>
+          <p><strong>Owner Name:</strong> {businessDetails.owner_name}</p>
+          <p><strong>Contact:</strong> {businessDetails.contact}</p>
+          <p><strong>Business ID:</strong> {businessDetails.business_id}</p>
+          {/* Add more fields as needed */}
         </div>
       ) : (
-        <p>No business data available</p>
+        <div className="alert alert-info">Loading business details...</div>
       )}
     </div>
   );

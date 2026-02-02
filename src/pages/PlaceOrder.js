@@ -306,34 +306,12 @@ const PlaceOrder = () => {
           color: "white"
         }}
         onClick={() => {
-          navigate("/");
+          navigate("/orders");
         }}
       >
         <i className="bx bx-arrow-back"></i>
         Back
       </button>
-      {/* /* .back-anchor-container{
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background-color: black;
-  border-radius: 15px;
-  height: 30px;
-  width: 80px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: 500;
-  border: none;
-  outline: none;
-  color: white;
-} */}
-
-      {/* .back-anchor-container a{
-  color: white; 
-   text-decoration: none;
-   cursor: pointer;
-} */}
       <div className="pt-5">
         <form onSubmit={handleSubmit}>
           <div className="row p-2 justify-content-md-start justify-content-center">
